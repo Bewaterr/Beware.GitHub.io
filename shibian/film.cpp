@@ -89,14 +89,14 @@ void humanoid(Scene& s, V hip, double yaw, double lean, double recline, double h
     }
     for (int side : {-1, 1}) {
         double raise = armRaise;
-        if (bundle && side < 0) raise = std::max(raise, 0.95);
+        if (bundle && side < 0) raise = 0.72;
         Frame arm = upper.at({side * 0.16 * scale, 0.36 * scale, 0}, rx(-raise));
         s.box(arm, {0, -0.14 * scale, 0}, {0.06 * scale, 0.26 * scale, 0.06 * scale}, cloth);
         s.box(arm, {0, -0.32 * scale, 0}, {0.055 * scale, 0.22 * scale, 0.055 * scale}, cloth);
         s.box(arm, {0, -0.45 * scale, 0}, {0.055 * scale, 0.07 * scale, 0.06 * scale}, skin);
+        if (bundle && side < 0)
+            s.box(arm, {-0.05 * scale, -0.30 * scale, 0.10 * scale}, {0.16 * scale, 0.13 * scale, 0.18 * scale}, BUNDLE);
     }
-    if (bundle)
-        s.box(upper, {0.0, 0.28 * scale, 0.14 * scale}, {0.22 * scale, 0.12 * scale, 0.16 * scale}, BUNDLE);
     for (int side : {-1, 1}) {
         double roll = strafe * side;
         if (side < 0) roll -= kick;
@@ -380,14 +380,14 @@ void drawDoor(Scene& s, double t) {
     s.box({}, {2.98, 1.05, 1.00}, {0.08, 2.18, 0.08}, FRAMEC);
     s.box({}, {2.98, 1.05, 2.20}, {0.08, 2.18, 0.08}, FRAMEC);
     s.box({}, {2.98, 2.16, 1.60}, {0.08, 0.08, 1.28}, FRAMEC);
-    if (open < 0.2) {
+    s.box(left, {-0.07, 1.15, 0.33}, {0.06, 0.09, 0.07}, 0xC6A15A);
+    s.box(right, {0.07, 1.15, 0.31}, {0.06, 0.09, 0.07}, 0xC6A15A);
+    // 抽栓沿世界 Z。抽完后栓在左扇上（铰链 Z=1.05），局部 Z = 0.55+shift，随 ry(open) 向外摆。
+    if (open < 0.001)
         s.box({}, {2.84, 1.15, 1.60 + shift}, {0.055, 0.065, 0.45}, BOLT);
-        s.box({}, {2.86, 1.15, 1.38}, {0.06, 0.09, 0.07}, 0xC6A15A);
-        s.box({}, {2.86, 1.15, 1.84}, {0.06, 0.09, 0.07}, 0xC6A15A);
-    } else {
-        s.box(left, {-0.04, 1.15, 0.22 + shift}, {0.05, 0.06, 0.45}, BOLT);
-    }
-    if (t >= 39.1 && t < 44.05) {
+    else
+        s.box(left, {-0.09, 1.15, 0.55 + shift}, {0.055, 0.065, 0.45}, BOLT);
+    if (t >= 39.1 && t < 43.55) {
         s.group = SECOND;
         s.box({}, {2.72, 1.15, 1.48 + shift}, {0.08, 0.07, 0.10}, SKIN);
         s.box({}, {2.74, 1.32, 1.28}, {0.07, 0.06, 0.08}, SKIN);
